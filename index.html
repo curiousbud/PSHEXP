@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerShell Commands Explorer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-hover: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6a6a6a;
+            --border: #d0d0d0;
+            --accent: #3a3a3a;
+            --accent-hover: #2a2a2a;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --bg-hover: #3a3a3a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --border: #4a4a4a;
+            --accent: #e0e0e0;
+            --accent-hover: #f5f5f5;
+            --shadow: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 2px solid var(--border);
+            padding: 2rem 2rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle:active {
+            transform: translateY(0);
+        }
+
+        .search-filter-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .search-box, .filter-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stats span {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .command-card {
+            position: relative;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .command-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+            border-color: var(--accent);
+            z-index: 100;
+        }
+
+        .command-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .command-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .command-type {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background-color: var(--bg-hover);
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            width: fit-content;
+        }
+
+        .command-source {
+            color: var(--text-secondary);
+        }
+
+        .command-description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Tooltip Styles */
+        .command-tooltip {
+            position: absolute;
+            display: none;
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: max-content;
+            z-index: 1000;
+            box-shadow: 0 8px 24px var(--shadow);
+            pointer-events: none;
+        }
+
+        .command-card:hover .command-tooltip {
+            display: block;
+        }
+
+        .tooltip-section {
+            margin-bottom: 1rem;
+        }
+
+        .tooltip-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .tooltip-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.3rem;
+        }
+
+        .tooltip-value {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .tooltip-tags {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .tooltip-tag {
+            padding: 0.2rem 0.6rem;
+            background-color: var(--bg-hover);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .tooltip-example {
+            background-color: var(--bg-secondary);
+            padding: 0.6rem;
+            border-radius: 4px;
+            margin-top: 0.3rem;
+            font-size: 0.75rem;
+            border-left: 2px solid var(--accent);
+        }
+
+        .tooltip-example-title {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-secondary);
+        }
+
+        .tooltip-code {
+            background-color: var(--bg-hover);
+            padding: 0.5rem;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            overflow-x: auto;
+        }
+
+        footer {
+            background-color: var(--bg-secondary);
+            border-top: 2px solid var(--border);
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .footer-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        .license {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            main {
+                padding: 0 1rem;
+            }
+
+            .commands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .command-tooltip {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="header-top">
+                <h1>PowerShell Commands Explorer</h1>
+                <button class="theme-toggle" id="themeToggle">Toggle Dark Mode</button>
+            </div>
+            <div class="search-filter-container">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search commands...">
+                <select class="filter-select" id="typeFilter">
+                    <option value="">All Types</option>
+                </select>
+                <select class="filter-select" id="sourceFilter">
+                    <option value="">All Sources</option>
+                </select>
+            </div>
+            <div class="stats">
+                <div>Total: <span id="totalCount">0</span></div>
+                <div>Showing: <span id="showingCount">0</span></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="loading" id="loading">Loading commands...</div>
+        <div class="commands-grid" id="commandsGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">No commands found</div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">PowerShell Commands Explorer</div>
+            <div class="footer-text">Created by Areeb Khan (@curiousbud)</div>
+            <div class="footer-links">
+                <a href="https://github.com/curiousbud" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/curiousbud/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+            <div class="license">
+                Open Source Project - MIT License<br>
+                If you use this project, please credit Areeb Khan
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let allCommands = [];
+        let filteredCommands = [];
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeButton(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        });
+
+        function updateThemeButton(theme) {
+            themeToggle.textContent = theme === 'dark' ? 'Toggle Light Mode' : 'Toggle Dark Mode';
+        }
+
+        // Load CSV Data
+        async function loadCommands() {
+            try {
+                const response = await fetch('AllPowerShellCommands.csv');
+                const text = await response.text();
+                parseCSV(text);
+            } catch (error) {
+                document.getElementById('loading').textContent = 'Error loading commands';
+                console.error('Error:', error);
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            
+            allCommands = [];
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                
+                const values = parseCSVLine(lines[i]);
+                if (values.length > 0) {
+                    const command = {};
+                    headers.forEach((header, index) => {
+                        command[header] = values[index] || '';
+                    });
+                    
+                    if (command.Name) {
+                        allCommands.push(command);
+                    }
+                }
+            }
+
+            populateFilters();
+            filteredCommands = [...allCommands];
+            renderCommands();
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current.trim().replace(/^"|"$/g, ''));
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            values.push(current.trim().replace(/^"|"$/g, ''));
+            return values;
+        }
+
+        function populateFilters() {
+            const types = new Set();
+            const sources = new Set();
+
+            allCommands.forEach(cmd => {
+                if (cmd.CommandType) types.add(cmd.CommandType);
+                if (cmd.Source) sources.add(cmd.Source);
+            });
+
+            const typeFilter = document.getElementById('typeFilter');
+            const sourceFilter = document.getElementById('sourceFilter');
+
+            Array.from(types).sort().forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                typeFilter.appendChild(option);
+            });
+
+            Array.from(sources).sort().forEach(source => {
+                const option = document.createElement('option');
+                option.value = source;
+                option.textContent = source;
+                sourceFilter.appendChild(option);
+            });
+        }
+
+        function renderCommands() {
+            const grid = document.getElementById('commandsGrid');
+            const noResults = document.getElementById('noResults');
+            grid.innerHTML = '';
+
+            if (filteredCommands.length === 0) {
+                noResults.style.display = 'block';
+                grid.style.display = 'none';
+            } else {
+                noResults.style.display = 'none';
+                grid.style.display = 'grid';
+
+                filteredCommands.forEach(cmd => {
+                    const card = document.createElement('div');
+                    card.className = 'command-card';
+                    
+                    // Create tooltip content
+                    const tooltipHTML = generateTooltip(cmd);
+                    
+                    card.innerHTML = `
+                        <div class="command-name">${escapeHtml(cmd.Name)}</div>
+                        <div class="command-info">
+                            <span class="command-type">${escapeHtml(cmd.CommandType || 'N/A')}</span>
+                            ${cmd.Source ? `<span class="command-source">Source: ${escapeHtml(cmd.Source)}</span>` : ''}
+                            ${cmd.Version ? `<span>Version: ${escapeHtml(cmd.Version)}</span>` : ''}
+                        </div>
+                        ${cmd.Description ? `<div class="command-description">${escapeHtml(cmd.Description)}</div>` : ''}
+                        ${tooltipHTML}
+                    `;
+                    
+                    // Position tooltip on hover
+                    card.addEventListener('mouseenter', (e) => {
+                        const tooltip = card.querySelector('.command-tooltip');
+                        if (tooltip) {
+                            positionTooltip(card, tooltip);
+                        }
+                    });
+                    
+                    grid.appendChild(card);
+                });
+            }
+
+            document.getElementById('totalCount').textContent = allCommands.length;
+            document.getElementById('showingCount').textContent = filteredCommands.length;
+        }
+
+        function filterCommands() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const sourceFilter = document.getElementById('sourceFilter').value;
+
+            filteredCommands = allCommands.filter(cmd => {
+                const matchesSearch = cmd.Name.toLowerCase().includes(searchTerm);
+                const matchesType = !typeFilter || cmd.CommandType === typeFilter;
+                const matchesSource = !sourceFilter || cmd.Source === sourceFilter;
+                return matchesSearch && matchesType && matchesSource;
+            });
+
+            renderCommands();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function generateTooltip(cmd) {
+            let tooltipHTML = '<div class="command-tooltip">';
+
+            // Metadata
+            if (cmd.ModuleName || cmd.Version) {
+                tooltipHTML += '<div class="tooltip-section">';
+                tooltipHTML += '<div class="tooltip-label">Module Info</div>';
+                tooltipHTML += '<div class="tooltip-tags">';
+                if (cmd.ModuleName) tooltipHTML += `<span class="tooltip-tag">Module: ${escapeHtml(cmd.ModuleName)}</span>`;
+                if (cmd.Version) tooltipHTML += `<span class="tooltip-tag">Version: ${escapeHtml(cmd.Version)}</span>`;
+                tooltipHTML += '</div>';
+                tooltipHTML += '</div>';
+            }
+
+            // Description
+            if (cmd.Description && cmd.Description.trim()) {
+                const desc = cmd.Description.substring(0, 200) + (cmd.Description.length > 200 ? '...' : '');
+                tooltipHTML += '<div class="tooltip-section">';
+                tooltipHTML += '<div class="tooltip-label">Description</div>';
+                tooltipHTML += `<div class="tooltip-value">${escapeHtml(desc)}</div>`;
+                tooltipHTML += '</div>';
+            }
+
+            // Definition (truncated)
+            if (cmd.Definition && cmd.Definition.trim() && cmd.CommandType !== 'Alias') {
+                const def = cmd.Definition.substring(0, 150) + (cmd.Definition.length > 150 ? '...' : '');
+                tooltipHTML += '<div class="tooltip-section">';
+                tooltipHTML += '<div class="tooltip-label">Syntax</div>';
+                tooltipHTML += `<div class="tooltip-value">${escapeHtml(def)}</div>`;
+                tooltipHTML += '</div>';
+            }
+
+            // Quick Example
+            if (cmd.CommandType !== 'Alias') {
+                const example = getQuickExample(cmd.Name);
+                if (example) {
+                    tooltipHTML += '<div class="tooltip-section">';
+                    tooltipHTML += '<div class="tooltip-label">Quick Example</div>';
+                    tooltipHTML += '<div class="tooltip-example">';
+                    tooltipHTML += `<div class="tooltip-example-title">${example.desc}</div>`;
+                    tooltipHTML += `<div class="tooltip-code">${escapeHtml(example.code)}</div>`;
+                    tooltipHTML += '</div>';
+                    tooltipHTML += '</div>';
+                }
+            }
+
+            // Help tip
+            tooltipHTML += '<div class="tooltip-section">';
+            tooltipHTML += `<div class="tooltip-value" style="font-size: 0.7rem; opacity: 0.8;">💡 Get-Help ${escapeHtml(cmd.Name)}</div>`;
+            tooltipHTML += '</div>';
+
+            tooltipHTML += '</div>';
+            return tooltipHTML;
+        }
+
+        function getQuickExample(cmdName) {
+            const examples = {
+                'Get-Process': { desc: 'List all processes', code: 'Get-Process' },
+                'Get-Service': { desc: 'List all services', code: 'Get-Service' },
+                'Get-ChildItem': { desc: 'List current directory', code: 'Get-ChildItem' },
+                'Set-Location': { desc: 'Change directory', code: 'Set-Location C:\\Users' },
+                'Copy-Item': { desc: 'Copy a file', code: 'Copy-Item source.txt dest.txt' },
+                'Remove-Item': { desc: 'Delete a file', code: 'Remove-Item file.txt' },
+                'Write-Output': { desc: 'Output text', code: 'Write-Output "Hello"' },
+                'Get-Content': { desc: 'Read file', code: 'Get-Content file.txt' },
+                'Set-Content': { desc: 'Write to file', code: 'Set-Content file.txt "text"' },
+                'Get-Command': { desc: 'List commands', code: 'Get-Command' },
+                'Get-Help': { desc: 'Get help', code: 'Get-Help Get-Process' }
+            };
+
+            if (examples[cmdName]) {
+                return examples[cmdName];
+            }
+
+            // Generic examples
+            if (cmdName.startsWith('Get-')) {
+                return { desc: 'Basic usage', code: cmdName };
+            } else if (cmdName.startsWith('Set-')) {
+                return { desc: 'Basic usage', code: `${cmdName} -Parameter Value` };
+            } else if (cmdName.startsWith('New-')) {
+                return { desc: 'Create item', code: `${cmdName} -Name "Item"` };
+            } else if (cmdName.startsWith('Remove-')) {
+                return { desc: 'Remove item', code: `${cmdName} -Name "Item"` };
+            }
+
+            return { desc: 'Basic usage', code: cmdName };
+        }
+
+        function positionTooltip(card, tooltip) {
+            const cardRect = card.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Default position: to the right of the card
+            let left = cardRect.width + 10;
+            let top = 0;
+
+            // If tooltip would go off right edge, show on left
+            if (cardRect.right + tooltipRect.width + 10 > viewportWidth) {
+                left = -(tooltipRect.width + 10);
+            }
+
+            // If tooltip would go off bottom, adjust upward
+            if (cardRect.top + tooltipRect.height > viewportHeight) {
+                top = -(tooltipRect.height - cardRect.height);
+            }
+
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+        }
+
+
+
+        // Event Listeners
+        document.getElementById('searchBox').addEventListener('input', filterCommands);
+        document.getElementById('typeFilter').addEventListener('change', filterCommands);
+        document.getElementById('sourceFilter').addEventListener('change', filterCommands);
+
+        // Load data on page load
+        loadCommands();
+    </script>
+</body>
+</html>

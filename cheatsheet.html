@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerShell Cheat Sheet - PSHEXP</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-hover: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6a6a6a;
+            --border: #d0d0d0;
+            --accent: #3a3a3a;
+            --accent-hover: #2a2a2a;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --bg-hover: #3a3a3a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #d0d0d0;
+            --text-muted: #a0a0a0;
+            --border: #4a4a4a;
+            --accent: #e0e0e0;
+            --accent-hover: #f5f5f5;
+            --shadow: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 2px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-hover);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .intro {
+            margin-bottom: 3rem;
+        }
+
+        .intro h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .intro p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .toc {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 3rem;
+            border: 1px solid var(--border);
+        }
+
+        .toc h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .toc ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .toc li {
+            padding: 0.3rem 0;
+        }
+
+        .toc a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .toc a:hover {
+            color: var(--accent);
+        }
+
+        .section {
+            margin-bottom: 4rem;
+        }
+
+        .section h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .section h3 {
+            font-size: 1.2rem;
+            margin: 2rem 0 1rem 0;
+            color: var(--text-secondary);
+        }
+
+        .section p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .code-block {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .code-block pre {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .command-example {
+            background-color: var(--bg-secondary);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .command-example .command {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .command-example .description {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .command-example .code {
+            background-color: var(--bg-hover);
+            padding: 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            overflow-x: auto;
+        }
+
+        .note {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .note strong {
+            color: var(--text-primary);
+        }
+
+        footer {
+            background-color: var(--bg-secondary);
+            border-top: 2px solid var(--border);
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .footer-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .footer-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 0.8rem;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            main {
+                padding: 0 1rem;
+            }
+
+            .toc ul {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>PowerShell Cheat Sheet</h1>
+            <div class="nav-links">
+                <a href="index.html">← Commands Explorer</a>
+                <button class="theme-toggle" id="themeToggle">Toggle Dark Mode</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="intro">
+            <h2>PowerShell for System Administration & Cybersecurity</h2>
+            <p>PowerShell is a powerful scripting language and command-line shell built on .NET. It's essential for Windows system administration, automation, and security testing. This cheat sheet covers the most commonly used commands and techniques.</p>
+        </div>
+
+        <div class="toc">
+            <h3>📋 Table of Contents</h3>
+            <ul>
+                <li><a href="#basic-commands">Basic Commands</a></li>
+                <li><a href="#variables">Variables & Data Types</a></li>
+                <li><a href="#control-flow">Control Flow</a></li>
+                <li><a href="#functions">Functions</a></li>
+                <li><a href="#file-ops">File Operations</a></li>
+                <li><a href="#network">Network Operations</a></li>
+                <li><a href="#system-info">System Information</a></li>
+                <li><a href="#active-directory">Active Directory</a></li>
+                <li><a href="#security">Security Commands</a></li>
+                <li><a href="#post-exploit">Post-Exploitation</a></li>
+            </ul>
+        </div>
+
+        <section class="section" id="basic-commands">
+            <h2>Basic Commands</h2>
+            
+            <h3>Getting Help</h3>
+            <div class="command-example">
+                <div class="command">Get-Help</div>
+                <div class="description">Display help information for cmdlets</div>
+                <div class="code">Get-Help Get-Process
+Get-Help Get-Process -Full
+Get-Help Get-Process -Examples
+Get-Help Get-Process -Online</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-Command</div>
+                <div class="description">Search and discover available commands</div>
+                <div class="code">Get-Command *network*
+Get-Command -Verb Get
+Get-Command -Noun Service</div>
+            </div>
+
+            <h3>Basic Cmdlets</h3>
+            <div class="command-example">
+                <div class="command">Get-Process</div>
+                <div class="description">List all running processes</div>
+                <div class="code">Get-Process
+Get-Process -Name chrome
+Get-Process | Sort-Object CPU -Descending</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-Service</div>
+                <div class="description">List Windows services</div>
+                <div class="code">Get-Service
+Get-Service | Where-Object {$_.Status -eq "Running"}
+Start-Service -Name "ServiceName"
+Stop-Service -Name "ServiceName"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Pipeline & Filtering</div>
+                <div class="description">Chain commands and filter objects</div>
+                <div class="code">Get-Process | Where-Object {$_.CPU -gt 100}
+Get-Service | Select-Object Name, Status
+Get-ChildItem | Measure-Object -Property Length -Sum</div>
+            </div>
+        </section>
+
+        <section class="section" id="variables">
+            <h2>Variables and Data Types</h2>
+            
+            <div class="code-block">
+                <pre># Variables
+$name = "Admin"
+$age = 25
+$isAdmin = $true
+
+# Arrays
+$ports = @(21, 22, 80, 443)
+$ports[0]              # Access element
+$ports += 8080         # Add element
+
+# Hash tables
+$user = @{
+    Name = "Admin"
+    Role = "Administrator"
+}
+$user["Name"]          # Access value
+
+# Special variables
+$PSVersionTable        # PowerShell version
+$env:USERNAME          # Current username
+$env:COMPUTERNAME      # Computer name
+$PWD                   # Current directory</pre>
+            </div>
+        </section>
+
+        <section class="section" id="control-flow">
+            <h2>Control Flow</h2>
+            
+            <h3>Conditional Statements</h3>
+            <div class="code-block">
+                <pre>if ($age -gt 18) {
+    Write-Host "Adult"
+} elseif ($age -eq 18) {
+    Write-Host "Just turned adult"
+} else {
+    Write-Host "Minor"
+}
+
+# Comparison operators: -eq, -ne, -gt, -lt, -ge, -le, -like, -match</pre>
+            </div>
+
+            <h3>Loops</h3>
+            <div class="code-block">
+                <pre># For loop
+for ($i = 0; $i -lt 10; $i++) {
+    Write-Host "Count: $i"
+}
+
+# ForEach loop
+foreach ($port in $ports) {
+    Write-Host "Port: $port"
+}
+
+# ForEach-Object (pipeline)
+Get-Process | ForEach-Object {
+    Write-Host $_.Name
+}
+
+# While loop
+while ($count -lt 5) {
+    Write-Host "Count: $count"
+    $count++
+}</pre>
+            </div>
+        </section>
+
+        <section class="section" id="functions">
+            <h2>Functions</h2>
+            
+            <div class="code-block">
+                <pre># Basic function
+function Get-Greeting {
+    Write-Host "Hello World"
+}
+
+# Function with parameters
+function Get-Sum {
+    param(
+        [int]$a,
+        [int]$b
+    )
+    return $a + $b
+}
+
+# Advanced function with validation
+function Test-Port {
+    param(
+        [Parameter(Mandatory=$true)]
+        [string]$ComputerName,
+        
+        [Parameter(Mandatory=$true)]
+        [int]$Port
+    )
+    
+    try {
+        $tcpClient = New-Object System.Net.Sockets.TcpClient
+        $tcpClient.Connect($ComputerName, $Port)
+        $tcpClient.Close()
+        return $true
+    } catch {
+        return $false
+    }
+}</pre>
+            </div>
+        </section>
+
+        <section class="section" id="file-ops">
+            <h2>File Operations</h2>
+            
+            <div class="command-example">
+                <div class="command">Get-ChildItem</div>
+                <div class="description">List files and directories</div>
+                <div class="code">Get-ChildItem
+Get-ChildItem -Recurse
+Get-ChildItem -Filter *.txt
+Get-ChildItem -Include *.exe -Recurse</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">New-Item</div>
+                <div class="description">Create files and directories</div>
+                <div class="code">New-Item -ItemType Directory -Path "C:\Test"
+New-Item -ItemType File -Path "C:\test.txt"
+"Content" | Out-File "C:\test.txt"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-Content / Set-Content</div>
+                <div class="description">Read and write file contents</div>
+                <div class="code">Get-Content "C:\file.txt"
+"New content" | Set-Content "C:\file.txt"
+"Append" | Add-Content "C:\file.txt"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Copy-Item / Move-Item / Remove-Item</div>
+                <div class="description">Copy, move, and delete files</div>
+                <div class="code">Copy-Item "source.txt" "dest.txt"
+Copy-Item "C:\Source\" "C:\Dest\" -Recurse
+Move-Item "source.txt" "dest.txt"
+Remove-Item "file.txt"
+Remove-Item "C:\Folder\" -Recurse -Force</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-FileHash</div>
+                <div class="description">Calculate file hash</div>
+                <div class="code">Get-FileHash "file.exe" -Algorithm SHA256
+Get-FileHash "file.exe" -Algorithm MD5</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Select-String</div>
+                <div class="description">Search for patterns in files</div>
+                <div class="code">Select-String -Path "*.txt" -Pattern "password"
+Get-ChildItem -Recurse | Select-String "API_KEY"</div>
+            </div>
+        </section>
+
+        <section class="section" id="network">
+            <h2>Network Operations</h2>
+            
+            <div class="command-example">
+                <div class="command">Test-NetConnection</div>
+                <div class="description">Test network connectivity and ports</div>
+                <div class="code">Test-NetConnection google.com
+Test-NetConnection 192.168.1.1 -Port 80
+Test-NetConnection google.com -TraceRoute</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-NetIPConfiguration</div>
+                <div class="description">Get network adapter configuration</div>
+                <div class="code">Get-NetIPConfiguration
+Get-NetIPAddress
+Get-NetAdapter</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Resolve-DnsName</div>
+                <div class="description">Perform DNS resolution</div>
+                <div class="code">Resolve-DnsName google.com
+Resolve-DnsName -Name domain.com -Type MX
+Resolve-DnsName -Name domain.com -Type TXT</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Invoke-WebRequest</div>
+                <div class="description">Make HTTP/HTTPS requests</div>
+                <div class="code">Invoke-WebRequest -Uri "https://api.example.com"
+$response = Invoke-WebRequest -Uri "https://example.com"
+$response.StatusCode
+Invoke-WebRequest -Uri "https://example.com/file.zip" -OutFile "file.zip"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Invoke-RestMethod</div>
+                <div class="description">Work with REST APIs</div>
+                <div class="code">$data = Invoke-RestMethod -Uri "https://api.example.com/data"
+$headers = @{"Authorization" = "Bearer TOKEN"}
+Invoke-RestMethod -Uri "https://api.example.com" -Headers $headers</div>
+            </div>
+
+            <div class="note">
+                <strong>💡 Port Scanning Example:</strong> Use Test-NetConnection in a loop to scan ports. For production use, consider specialized tools like nmap.
+            </div>
+        </section>
+
+        <section class="section" id="system-info">
+            <h2>System Information</h2>
+            
+            <div class="command-example">
+                <div class="command">Get-ComputerInfo</div>
+                <div class="description">Get detailed computer information</div>
+                <div class="code">Get-ComputerInfo
+Get-ComputerInfo | Select-Object CsName, OsName, OsVersion</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-CimInstance</div>
+                <div class="description">Query WMI/CIM for system details</div>
+                <div class="code">Get-CimInstance Win32_OperatingSystem
+Get-CimInstance Win32_Processor
+Get-CimInstance Win32_PhysicalMemory
+Get-CimInstance Win32_LogicalDisk
+Get-CimInstance Win32_BIOS</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-HotFix</div>
+                <div class="description">List installed Windows updates</div>
+                <div class="code">Get-HotFix
+Get-HotFix | Sort-Object InstalledOn -Descending
+Get-HotFix -Id KB5001234</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Environment Variables</div>
+                <div class="description">Access system environment variables</div>
+                <div class="code">Get-ChildItem Env:
+$env:PATH
+$env:USERNAME
+$env:COMPUTERNAME</div>
+            </div>
+        </section>
+
+        <section class="section" id="active-directory">
+            <h2>Active Directory</h2>
+            
+            <div class="note">
+                <strong>Note:</strong> Requires the Active Directory PowerShell module. Install with: <code>Install-WindowsFeature RSAT-AD-PowerShell</code>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-ADUser</div>
+                <div class="description">Query Active Directory users</div>
+                <div class="code">Import-Module ActiveDirectory
+Get-ADUser -Filter *
+Get-ADUser -Identity "username"
+Get-ADUser -Filter {Name -like "*admin*"}</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-ADGroup</div>
+                <div class="description">Query Active Directory groups</div>
+                <div class="code">Get-ADGroup -Filter *
+Get-ADGroup -Identity "Domain Admins"
+Get-ADGroupMember -Identity "Domain Admins"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-ADComputer</div>
+                <div class="description">Query Active Directory computers</div>
+                <div class="code">Get-ADComputer -Filter *
+Get-ADComputer -Filter {OperatingSystem -like "*Server*"}</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Get-ADDomain</div>
+                <div class="description">Get domain information</div>
+                <div class="code">Get-ADDomain
+Get-ADForest
+Get-ADDomainController -Filter *</div>
+            </div>
+        </section>
+
+        <section class="section" id="security">
+            <h2>Security Commands</h2>
+            
+            <h3>User & Group Management</h3>
+            <div class="command-example">
+                <div class="command">Local User Management</div>
+                <div class="description">Manage local users and groups</div>
+                <div class="code">Get-LocalUser
+New-LocalUser -Name "testuser" -Password (ConvertTo-SecureString "P@ss" -AsPlainText -Force)
+Set-LocalUser -Name "testuser" -Password (ConvertTo-SecureString "NewP@ss" -AsPlainText -Force)
+Remove-LocalUser -Name "testuser"</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Local Group Management</div>
+                <div class="description">Manage local group membership</div>
+                <div class="code">Get-LocalGroup
+Get-LocalGroupMember -Group "Administrators"
+Add-LocalGroupMember -Group "Administrators" -Member "testuser"
+Remove-LocalGroupMember -Group "Administrators" -Member "testuser"</div>
+            </div>
+
+            <h3>Firewall</h3>
+            <div class="command-example">
+                <div class="command">Windows Firewall Management</div>
+                <div class="description">Configure Windows Firewall</div>
+                <div class="code">Get-NetFirewallProfile
+Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+Get-NetFirewallRule
+New-NetFirewallRule -DisplayName "Allow Port 80" -Direction Inbound -LocalPort 80 -Protocol TCP -Action Allow
+Remove-NetFirewallRule -DisplayName "Allow Port 80"</div>
+            </div>
+
+            <h3>Event Logs</h3>
+            <div class="command-example">
+                <div class="command">Event Log Analysis</div>
+                <div class="description">Query and analyze Windows Event Logs</div>
+                <div class="code">Get-EventLog -LogName Security -Newest 10
+Get-WinEvent -LogName Application -MaxEvents 10
+Get-WinEvent -FilterHashtable @{LogName='Security'; ID=4624}
+Clear-EventLog -LogName Application</div>
+            </div>
+
+            <h3>Registry</h3>
+            <div class="command-example">
+                <div class="command">Registry Operations</div>
+                <div class="description">Read and modify Windows Registry</div>
+                <div class="code">Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion"
+Set-ItemProperty -Path "HKLM:\SOFTWARE\MyApp" -Name "Setting" -Value "Value"
+New-Item -Path "HKLM:\SOFTWARE\MyApp"
+Remove-Item -Path "HKLM:\SOFTWARE\MyApp" -Recurse</div>
+            </div>
+        </section>
+
+        <section class="section" id="post-exploit">
+            <h2>Post-Exploitation & Reconnaissance</h2>
+            
+            <div class="note">
+                <strong>⚠️ Warning:</strong> These commands are for authorized security testing and educational purposes only. Unauthorized access to systems is illegal.
+            </div>
+
+            <h3>System Reconnaissance</h3>
+            <div class="command-example">
+                <div class="command">Basic Enumeration</div>
+                <div class="description">Gather system and network information</div>
+                <div class="code">whoami
+whoami /priv
+whoami /groups
+systeminfo
+ipconfig /all
+Get-NetIPConfiguration</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Privilege Check</div>
+                <div class="description">Check current privileges and admin status</div>
+                <div class="code">$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+Write-Host "Is Admin: $isAdmin"</div>
+            </div>
+
+            <h3>Credential Access</h3>
+            <div class="command-example">
+                <div class="command">WiFi Password Extraction</div>
+                <div class="description">Extract saved WiFi passwords</div>
+                <div class="code">netsh wlan show profiles
+netsh wlan show profile name="WiFiName" key=clear</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Search for Credentials</div>
+                <div class="description">Search files for passwords and credentials</div>
+                <div class="code">Get-ChildItem -Path C:\ -Include *.txt,*.xml,*.ini,*.config -Recurse -ErrorAction SilentlyContinue | Select-String -Pattern "password"</div>
+            </div>
+
+            <h3>Privilege Escalation</h3>
+            <div class="command-example">
+                <div class="command">Unquoted Service Paths</div>
+                <div class="description">Find services with unquoted paths</div>
+                <div class="code">Get-WmiObject Win32_Service | Where-Object {$_.PathName -notlike '*"*' -and $_.PathName -like '* *'}</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Scheduled Tasks</div>
+                <div class="description">Enumerate scheduled tasks</div>
+                <div class="code">Get-ScheduledTask
+Get-ScheduledTask | Where-Object {$_.TaskPath -notlike "\Microsoft*"}</div>
+            </div>
+
+            <h3>Anti-Forensics</h3>
+            <div class="command-example">
+                <div class="command">Clear Event Logs</div>
+                <div class="description">Clear Windows Event Logs</div>
+                <div class="code">wevtutil cl System
+wevtutil cl Security
+wevtutil cl Application</div>
+            </div>
+
+            <div class="command-example">
+                <div class="command">Clear PowerShell History</div>
+                <div class="description">Remove PowerShell command history</div>
+                <div class="code">Clear-History
+Remove-Item (Get-PSReadlineOption).HistorySavePath</div>
+            </div>
+        </section>
+
+        <div class="note" style="margin-top: 3rem;">
+            <strong>📚 Additional Resources:</strong><br>
+            • <a href="https://docs.microsoft.com/en-us/powershell/" target="_blank" style="color: var(--accent);">Official PowerShell Documentation</a><br>
+            • <a href="https://www.powershellgallery.com/" target="_blank" style="color: var(--accent);">PowerShell Gallery</a><br>
+            • <a href="index.html" style="color: var(--accent);">Explore All PowerShell Commands →</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">PowerShell Commands Explorer</div>
+            <div class="footer-text">Created by Areeb Khan (@curiousbud)</div>
+            <div class="footer-links">
+                <a href="https://github.com/curiousbud" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/curiousbud/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+            <div class="license" style="margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+                Open Source Project - MIT License
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeButton(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        });
+
+        function updateThemeButton(theme) {
+            themeToggle.textContent = theme === 'dark' ? 'Toggle Light Mode' : 'Toggle Dark Mode';
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

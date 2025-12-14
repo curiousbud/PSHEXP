@@ -7,6 +7,8 @@ A beautiful, interactive web interface to explore all PowerShell commands. Featu
 - 🎨 **Light & Dark Themes** - Toggle between themes with persistent preference
 - 🔍 **Powerful Search** - Real-time search across all commands
 - 🏷️ **Advanced Filtering** - Filter by command type and source
+- 💡 **Hover Tooltips** - Detailed information on hover with examples
+- 📖 **Comprehensive Cheat Sheet** - Complete PowerShell reference guide
 - 📱 **Responsive Design** - Works seamlessly on desktop and mobile
 - ⚡ **Fast & Lightweight** - Pure HTML/CSS/JS, no dependencies
 - 🎯 **Clean UI** - Monochromatic design with JetBrains Mono font
@@ -20,8 +22,9 @@ Visit the live site: [PowerShell Commands Explorer](https://curiousbud.github.io
 Simply open the site and:
 1. Use the search box to find specific commands
 2. Filter by command type or source using the dropdown menus
-3. Toggle between light and dark themes for your preference
-4. Click on command cards to view details
+3. Hover over command cards to see detailed information and examples
+4. Visit the Cheat Sheet page for comprehensive PowerShell guides
+5. Toggle between light and dark themes for your preference
 
 ## Data Source
 
@@ -63,7 +66,8 @@ npx http-server
 
 ```
 PSHEXP/
-├── index.html                    # Main HTML file with embedded CSS/JS
+├── index.html                    # Main commands explorer
+├── cheatsheet.html               # PowerShell cheat sheet reference
 ├── AllPowerShellCommands.csv     # PowerShell commands data
 ├── favicon.svg                   # Custom CBK favicon
 ├── LICENSE                       # MIT License

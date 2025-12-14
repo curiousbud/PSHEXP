@@ -74,14 +74,15 @@
         }
 
         .nav-links a {
-            color: var(--text-primary);
+            color: var(--bg-primary);
             text-decoration: none;
             font-weight: 500;
             transition: color 0.2s ease;
         }
 
         .nav-links a:hover {
-            color: var(--accent-hover);
+            color: var(--bg-primary);
+            opacity: 0.9;
         }
 
         h1 {
@@ -327,7 +328,7 @@
         <div class="header-content">
             <h1>PowerShell Cheat Sheet</h1>
             <div class="nav-links">
-                <a href="index.html">← Commands Explorer</a>
+                <a href="index.html" class="theme-toggle" style="text-decoration: none; color: var(--bg-primary);">← Back to Explorer</a>
                 <button class="theme-toggle" id="themeToggle">Toggle Dark Mode</button>
             </div>
         </div>
@@ -337,6 +338,9 @@
         <div class="intro">
             <h2>PowerShell for System Administration & Cybersecurity</h2>
             <p>PowerShell is a powerful scripting language and command-line shell built on .NET. It's essential for Windows system administration, automation, and security testing. This cheat sheet covers the most commonly used commands and techniques.</p>
+            <div class="note" style="margin-top: 1.5rem;">
+                <strong>📌 Attribution:</strong> This cheat sheet is adapted from <a href="https://github.com/The-Art-of-Hacking/h4cker" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: none; font-weight: 600;">The Art of Hacking (h4cker)</a> repository by Omar Santos. The original content is licensed under <a href="https://github.com/The-Art-of-Hacking/h4cker/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">MIT License</a>.
+            </div>
         </div>
 
         <div class="toc">
@@ -822,6 +826,7 @@ Remove-Item (Get-PSReadlineOption).HistorySavePath</div>
             <strong>📚 Additional Resources:</strong><br>
             • <a href="https://docs.microsoft.com/en-us/powershell/" target="_blank" style="color: var(--accent);">Official PowerShell Documentation</a><br>
             • <a href="https://www.powershellgallery.com/" target="_blank" style="color: var(--accent);">PowerShell Gallery</a><br>
+            • <a href="https://github.com/The-Art-of-Hacking/h4cker" target="_blank" style="color: var(--accent);">The Art of Hacking Repository</a><br>
             • <a href="index.html" style="color: var(--accent);">Explore All PowerShell Commands →</a>
         </div>
     </main>
@@ -830,6 +835,9 @@ Remove-Item (Get-PSReadlineOption).HistorySavePath</div>
         <div class="footer-content">
             <div class="footer-title">PowerShell Commands Explorer</div>
             <div class="footer-text">Created by Areeb Khan (@curiousbud)</div>
+            <div class="footer-text" style="margin-top: 0.5rem; font-size: 0.8rem;">
+                Cheat sheet content adapted from <a href="https://github.com/The-Art-of-Hacking/h4cker" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: none;">The Art of Hacking</a> by Omar Santos
+            </div>
             <div class="footer-links">
                 <a href="https://github.com/curiousbud" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/curiousbud/" target="_blank" rel="noopener noreferrer">LinkedIn</a>

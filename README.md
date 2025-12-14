@@ -111,6 +111,7 @@ If you use this project or fork it, please provide credit to the original author
 
 - PowerShell team for the amazing shell and cmdlet ecosystem
 - JetBrains for the beautiful Mono font
+- [The Art of Hacking (h4cker)](https://github.com/The-Art-of-Hacking/h4cker) by Omar Santos for the cheat sheet content
 - The open-source community
 
 ---
